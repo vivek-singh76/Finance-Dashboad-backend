@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Dashboard Tester</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Finance Dashboard QA Panel</p>
+          <h1>Check the backend from a real browser flow.</h1>
+          <p class="hero-copy">
+            Switch between the seeded users, load live dashboard data, inspect API responses, and try role-restricted actions without leaving the project.
+          </p>
+        </div>
+        <div class="hero-card">
+          <div class="status-row">
+            <span class="status-dot" id="healthDot"></span>
+            <span id="healthLabel">Checking server...</span>
+          </div>
+          <p class="muted">Base URL</p>
+          <code id="baseUrlLabel"></code>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel control-panel">
+          <div class="panel-head">
+            <h2>Session</h2>
+            <button id="refreshAllButton" class="ghost-button" type="button">Refresh all</button>
+          </div>
+
+          <div class="dashboard-state">
+            <span class="pill" id="roleBadge">Viewer mode</span>
+            <strong id="dashboardStateTitle">Read-only dashboard</strong>
+            <p id="dashboardStateCopy" class="muted">Summary access is available. Admin actions stay locked until you log in as admin.</p>
+          </div>
+
+          <label class="field">
+            <span>Active user</span>
+            <select id="userSelect">
+              <option value="1">Viewer - Alice</option>
+              <option value="2">Analyst - Ben</option>
+              <option value="3">Admin - Cara</option>
+            </select>
+          </label>
+
+          <div class="identity-card">
+            <p class="muted">Current backend identity</p>
+            <h3 id="identityName">Loading...</h3>
+            <p id="identityMeta" class="identity-meta"></p>
+          </div>
+
+          <form id="adminLoginForm" class="action-form login-form">
+            <h3>Admin login</h3>
+            <p class="muted">Demo credentials are prefilled so you can verify admin-only behavior quickly.</p>
+            <label class="field compact">
+              <span>Email</span>
+              <input type="email" name="email" value="admin@finance.local" required />
+            </label>
+            <label class="field compact">
+              <span>Password</span>
+              <input type="password" name="password" value="admin123" required />
+            </label>
+            <button type="submit" id="adminLoginButton">Login as admin</button>
+            <p id="loginStatus" class="muted"></p>
+          </form>
+
+          <div class="permission-grid">
+            <article>
+              <span class="pill">Viewer</span>
+              <p>Dashboard summary only</p>
+            </article>
+            <article>
+              <span class="pill">Analyst</span>
+              <p>Summary plus record listing</p>
+            </article>
+            <article>
+              <span class="pill">Admin</span>
+              <p>Users and full record management</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Summary</h2>
+            <button id="loadSummaryButton" type="button">Load summary</button>
+          </div>
+
+          <form id="summaryFilterForm" class="inline-form">
+            <label class="field compact">
+              <span>Start date</span>
+              <input type="date" name="startDate" />
+            </label>
+            <label class="field compact">
+              <span>End date</span>
+              <input type="date" name="endDate" />
+            </label>
+          </form>
+
+          <div class="stats-grid">
+            <article class="stat-card income">
+              <span>Total income</span>
+              <strong id="incomeValue">-</strong>
+            </article>
+            <article class="stat-card expense">
+              <span>Total expenses</span>
+              <strong id="expenseValue">-</strong>
+            </article>
+            <article class="stat-card balance">
+              <span>Net balance</span>
+              <strong id="balanceValue">-</strong>
+            </article>
+          </div>
+
+          <div class="split-grid">
+            <div>
+              <h3>Category totals</h3>
+              <div id="categoryTotals" class="list-surface"></div>
+            </div>
+            <div>
+              <h3>Recent activity</h3>
+              <div id="recentActivity" class="list-surface"></div>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <div>
+              <h3>Monthly trends</h3>
+              <div id="monthlyTrends" class="list-surface"></div>
+            </div>
+            <div>
+              <h3>Weekly trends</h3>
+              <div id="weeklyTrends" class="list-surface"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Records</h2>
+            <button id="loadRecordsButton" type="button">Load records</button>
+          </div>
+
+          <form id="recordFilterForm" class="filters-grid">
+            <label class="field compact">
+              <span>Type</span>
+              <select name="type">
+                <option value="">All</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+            </label>
+            <label class="field compact">
+              <span>Category</span>
+              <input type="text" name="category" placeholder="Rent" />
+            </label>
+            <label class="field compact">
+              <span>Start date</span>
+              <input type="date" name="startDate" />
+            </label>
+            <label class="field compact">
+              <span>End date</span>
+              <input type="date" name="endDate" />
+            </label>
+            <label class="field compact">
+              <span>Page</span>
+              <input type="number" name="page" min="1" value="1" />
+            </label>
+            <label class="field compact">
+              <span>Limit</span>
+              <input type="number" name="limit" min="1" max="100" value="10" />
+            </label>
+          </form>
+
+          <div id="recordsTable" class="table-surface"></div>
+          <p id="recordsMeta" class="muted"></p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Mutations</h2>
+            <p class="panel-note">Useful for checking access control and validation behavior.</p>
+          </div>
+
+          <div id="adminActionHint" class="admin-hint">
+            <strong>Admin actions locked.</strong>
+            <span>Use the admin login form above to unlock create and user-management actions.</span>
+          </div>
+
+          <div class="split-grid">
+            <form id="createRecordForm" class="action-form">
+              <h3>Create record</h3>
+              <label class="field compact">
+                <span>Amount</span>
+                <input type="number" step="0.01" min="0" name="amount" required />
+              </label>
+              <label class="field compact">
+                <span>Type</span>
+                <select name="type" required>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </label>
+              <label class="field compact">
+                <span>Category</span>
+                <input type="text" name="category" required />
+              </label>
+              <label class="field compact">
+                <span>Date</span>
+                <input type="date" name="recordDate" required />
+              </label>
+              <label class="field compact">
+                <span>Notes</span>
+                <textarea name="notes" rows="3" placeholder="Optional note"></textarea>
+              </label>
+              <button type="submit" id="createRecordButton">Create record</button>
+              <p id="createRecordStatus" class="muted"></p>
+            </form>
+
+            <form id="createUserForm" class="action-form">
+              <h3>Create user</h3>
+              <label class="field compact">
+                <span>Name</span>
+                <input type="text" name="name" required />
+              </label>
+              <label class="field compact">
+                <span>Email</span>
+                <input type="email" name="email" required />
+              </label>
+              <label class="field compact">
+                <span>Role</span>
+                <select name="role" required>
+                  <option value="viewer">Viewer</option>
+                  <option value="analyst">Analyst</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
+              <label class="field compact">
+                <span>Status</span>
+                <select name="status" required>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </label>
+              <button type="submit" id="createUserButton">Create user</button>
+              <p id="createUserStatus" class="muted"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel locked-panel" id="adminDashboardPanel">
+          <div class="panel-head">
+            <h2>Admin Dashboard</h2>
+            <button id="loadUsersButton" type="button">Load users</button>
+          </div>
+          <p id="usersPanelStatus" class="muted">Admin-only user management panel.</p>
+          <div id="usersTable" class="table-surface"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>API log</h2>
+            <button id="clearLogButton" class="ghost-button" type="button">Clear log</button>
+          </div>
+          <p id="globalStatus" class="muted">Ready.</p>
+          <pre id="apiLog" class="log-surface"></pre>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

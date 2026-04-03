@@ -1,0 +1,20 @@
+{
+  "name": "new-folder-(3)",
+  "version": "1.0.0",
+  "description": "Finance dashboard backend with role-based access control and MongoDB persistence.",
+  "main": "src/app.js",
+  "scripts": {
+    "dev": "node src/app.js",
+    "start": "node src/app.js",
+    "test": "node src/scripts/smokeTest.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "mongodb": "^6.21.0",
+    "zod": "^4.3.6"
+  }
+}
